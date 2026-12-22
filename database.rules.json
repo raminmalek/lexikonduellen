@@ -15,7 +15,7 @@
         },
         "players": {
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || data.parent().parent().child('players').child(data.parent().parent().child('host').val()).exists())",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('publicRooms').child($room).child('host').val() === data.parent().parent().child('host').val() && data.parent().parent().child('players').child(data.parent().parent().child('host').val()).exists()))",
             ".validate": "newData.hasChildren(['name']) && auth.uid === $uid",
             "name": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
