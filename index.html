@@ -2,6 +2,6 @@
 <html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lexikonduellen</title><link rel="stylesheet" href="style.css"></head>
 <body><main><header><small>ORDKUNSKAP • MULTIPLAYER</small><h1>Lexikonduellen</h1><p>En duell i det svenska språkets irrgångar.</p></header>
 <p id="status" role="status">Ansluter till Firebase…</p>
-<section id="entry"><label for="name">Spelarnamn</label><input id="name" maxlength="24" autocomplete="nickname" placeholder="Ditt namn"><label class="privacy"><input id="private" type="checkbox"> Privat rum (endast rumskod)</label><button id="create" disabled>Skapa spelrum</button><hr><h3>Öppna spelrum <small class="live">LIVE</small></h3><div id="roomList" aria-live="polite">Ansluter…</div><hr><label for="code">Rumskod</label><input id="code" maxlength="8" placeholder="ABCDEFGH" autocapitalize="characters"><button id="join" disabled>Anslut till rum</button></section>
-<section id="lobby" hidden><small>RUMSKOD</small><h2 id="room"></h2><button id="copy">Kopiera rumskod</button><h3>Spelare</h3><ul id="players"></ul><button id="leave">Lämna rummet</button></section>
-<footer>Version 0.2 · Rumslista</footer></main><script type="module" src="game.js?v=02"></script></body></html>
+<section id="entry"><label for="name">Spelarnamn</label><input id="name" maxlength="24" autocomplete="nickname" placeholder="Ditt namn"><button id="create" disabled>Skapa spelrum</button><hr><h3>Öppna spelrum <small class="live">LIVE</small></h3><div id="roomList" aria-live="polite">Ansluter…</div></section>
+<section id="lobby" hidden><small>SPELRUM</small><h2 id="room"></h2><h3>Spelare</h3><ul id="players"></ul><button id="leave">Lämna rummet</button></section>
+<footer>Version 0.2.1 · Öppna spelrum</footer></main><script type="module" src="game.js?v=021"></script></body></html>
