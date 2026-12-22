@@ -15,7 +15,7 @@
         },
         "players": {
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('publicRooms').child($room).child('host').val() === data.parent().parent().child('host').val() && data.parent().parent().child('players').child(data.parent().parent().child('host').val()).exists()))",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (!data.parent().parent().child('match').exists() && root.child('publicRooms').child($room).child('host').val() === data.parent().parent().child('host').val() && data.parent().parent().child('players').child(data.parent().parent().child('host').val()).exists()))",
             ".validate": "newData.hasChildren(['name']) && auth.uid === $uid",
             "name": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
@@ -27,6 +27,57 @@
         },
         "$other": {
           ".validate": false
+        },
+        "match": {
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['startedAt','duration','questions'])",
+          "startedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= now - 10000 && newData.val() <= now + 10000"
+          },
+          "duration": {
+            ".validate": "newData.isNumber() && (newData.val() === 10 || newData.val() === 15 || newData.val() === 20 || newData.val() === 30)"
+          },
+          "questions": {
+            ".validate": "newData.hasChildren(['0','1','2','3','4'])",
+            "$q": {
+              ".validate": "$q.matches(/^([0-9]|[12][0-9])$/) && newData.hasChildren(['word','options','correct'])",
+              "word": {
+                ".validate": "newData.isString() && newData.val().length <= 80"
+              },
+              "correct": {
+                ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 4)"
+              },
+              "options": {
+                ".validate": "newData.hasChildren(['0','1','2','3','4'])",
+                "$o": {
+                  ".validate": "$o.matches(/^[0-4]$/) && newData.isString() && newData.val().length <= 150"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "answers": {
+          "$q": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('rooms').child($room).child('players').child(auth.uid).exists() && root.child('rooms').child($room).child('match').child('questions').child($q).exists()",
+              ".validate": "newData.hasChildren(['choice','at'])",
+              "choice": {
+                ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 4)"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 2000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
         }
       }
     },
@@ -49,6 +100,10 @@
         },
         "$other": {
           ".validate": false
+        },
+        "started": {
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid && !data.exists() && newData.val() === true",
+          ".validate": "newData.val() === true"
         }
       }
     }
