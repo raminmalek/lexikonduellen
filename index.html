@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lexikonduellen</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><small>ORDKUNSKAP • MULTIPLAYER</small><h1>Lexikonduellen</h1><p>En duell i det svenska språkets irrgångar.</p></header>
+<p id="status" role="status">Ansluter till Firebase…</p>
+<section id="entry"><label for="name">Spelarnamn</label><input id="name" maxlength="24" autocomplete="nickname" placeholder="Ditt namn"><button id="create" disabled>Skapa spelrum</button><hr><label for="code">Rumskod</label><input id="code" maxlength="8" placeholder="ABCDEFGH" autocapitalize="characters"><button id="join" disabled>Anslut till rum</button></section>
+<section id="lobby" hidden><small>RUMSKOD</small><h2 id="room"></h2><button id="copy">Kopiera rumskod</button><h3>Spelare</h3><ul id="players"></ul><button id="leave">Lämna rummet</button></section>
+<footer>Version 0.1 · Lobbytest</footer></main><script type="module" src="game.js"></script></body></html>
