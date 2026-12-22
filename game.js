@@ -1,10 +1,12 @@
+import {words} from "./words.js";
 import {auth,db} from "./firebase.js";
 import {signInAnonymously,setPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {ref,set,update,onValue,serverTimestamp,onDisconnect} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const $=id=>document.getElementById(id);
+let current=null, offset=0, pending=new Set(), startBusy=false;
 let uid, room=null, unsubscribe=null, disconnect=null, busy=false, directory={}, directoryReady=false, membership=null;
 const status=message=>{$("status").textContent=message};
-function controls(){ $("create").disabled=!uid||busy; $("leave").disabled=busy; for(const b of $("roomList").querySelectorAll("button"))b.disabled=!uid||busy; }
+function controls(){ $("create").disabled=!uid||busy; $("leave").disabled=busy; for(const b of $("roomList").querySelectorAll("button"))b.disabled=!uid||busy||b.dataset.started==="true"; }
 function name(){const n=$("name").value.trim();if(!n||n.length>24){$("name").focus();throw new Error("Ange ett namn (1–24 tecken).");}return n;}
 function code(){const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>alphabet[n%32]).join("");}
 function renderDirectory(){
@@ -14,18 +16,18 @@ function renderDirectory(){
  for(const [c,p] of entries){
  const card=document.createElement("article");card.className="room-card";
  const title=document.createElement("strong");title.textContent=p.name+" – spelrum";
- const info=document.createElement("p");const count=Object.keys(p.members||{}).length;info.textContent=count+(count===1?" spelare":" spelare")+" · Öppet";
- const button=document.createElement("button");button.textContent="Anslut";button.onclick=()=>enter(false,c);button.disabled=!uid||busy;
+ const info=document.createElement("p");const count=Object.keys(p.members||{}).length;info.textContent=count+" spelare · "+(p.started?"Pågående match":"Öppet");
+ const button=document.createElement("button");button.textContent="Anslut";button.onclick=()=>enter(false,c);button.dataset.started=String(!!p.started);button.disabled=!uid||busy||p.started;
  card.append(title,info,button);list.append(card);
  }
 }
-function resetLobby(message){unsubscribe?.();unsubscribe=null;room=null;disconnect=null;membership=null;$("lobby").hidden=true;$("entry").hidden=false;status(message);controls();}
+function resetLobby(message){unsubscribe?.();unsubscribe=null;room=null;current=null;pending.clear();$("match").hidden=true;$("matchSetup").hidden=true;disconnect=null;membership=null;$("lobby").hidden=true;$("entry").hidden=false;status(message);controls();}
 async function enter(create,selectedCode){
  if(busy||room)return;busy=true;controls();
  let cleanup, changes, created=false, joined=false;
  try{
  const n=name(), c=create?code():selectedCode;
- if(!create&&!directory[c]?.members?.[directory[c]?.host])throw new Error("Rummet är inte längre öppet.");
+ if(!create&&(!directory[c]?.members?.[directory[c]?.host]||directory[c]?.started))throw new Error("Rummet är inte längre öppet.");
  if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c))throw new Error("Rummet är inte tillgängligt.");
  const roomPath="rooms/"+c, playerPath=roomPath+"/players/"+uid, publicPath="publicRooms/"+c;
  if(create){await set(ref(db,roomPath),{host:uid,createdAt:serverTimestamp(),players:{[uid]:{name:n}}});created=true;changes={[roomPath]:null};}
@@ -40,6 +42,7 @@ async function enter(create,selectedCode){
  room=c;membership=changes;disconnect=cleanup;$("room").textContent=(create?n:directory[c]?.name||"Öppet")+" – spelrum";$("entry").hidden=true;$("lobby").hidden=false;
  unsubscribe=onValue(ref(db,roomPath),snap=>{
  const data=snap.val();if(!data||!data.players?.[uid]){resetLobby("Spelrummet har stängts.");return;}
+ current=data;renderMatch();
  $("players").replaceChildren();
  for(const [id,p] of Object.entries(data.players)){const li=document.createElement("li");li.textContent=p.name+(id===uid?" (du)":"")+(id===data.host?" · värd":"");$("players").append(li);}
  },()=>resetLobby("Spelrummet har stängts eller anslutningen förlorats."));
@@ -49,4 +52,63 @@ async function enter(create,selectedCode){
 }
 $("create").onclick=()=>enter(true);
 $("leave").onclick=async()=>{if(!room||busy)return;busy=true;controls();try{const cleanup=disconnect;await update(ref(db),membership);if(cleanup)await cleanup.cancel();resetLobby("Du har lämnat rummet.");}catch(e){status(e.message);}finally{busy=false;controls();}};
+onValue(ref(db,".info/serverTimeOffset"),s=>{offset=s.val()||0;});
 try{await setPersistence(auth,browserSessionPersistence);uid=(await signInAnonymously(auth)).user.uid;status("Redo att spela.");controls();onValue(ref(db,"publicRooms"),snap=>{directory=snap.val()||{};directoryReady=true;renderDirectory();},()=>{directory={};directoryReady=false;renderDirectory();status("Rumslistan kräver de nya Firebase-reglerna.");});}catch(e){status("Anslutningen misslyckades: "+e.message);}
+
+const GAP=4000;
+const now=()=>Date.now()+offset;
+function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+$("start").onclick=async()=>{
+ if(!room||current?.host!==uid||current.match||startBusy)return;
+ startBusy=true;$("start").disabled=true;
+ try{
+ const duration=Number($("duration").value),amount=Number($("amount").value);
+ const questions=shuffle(words).slice(0,amount).map(w=>{const options=shuffle([w.correct,...w.wrong]);return {word:w.word,options,correct:options.indexOf(w.correct)};});
+ await update(ref(db),{["rooms/"+room+"/match"]:{startedAt:Math.round(now()+3000),duration,questions},["publicRooms/"+room+"/started"]:true});
+ }catch(e){status("Kunde inte starta matchen: "+e.message);}finally{startBusy=false;$("start").disabled=false;}
+};
+let lastKey="";
+function renderMatch(){
+ const m=current?.match;
+ $("matchSetup").hidden=!current||current.host!==uid||!!m;
+ $("match").hidden=!m;
+ if(!m){lastKey="";return;}
+ const questions=Object.values(m.questions), span=m.duration*1000+GAP, elapsed=now()-m.startedAt;
+ const index=Math.max(0,Math.floor(elapsed/span)), done=index>=questions.length;
+ const phase=elapsed<0?"waiting":done?"done":elapsed-index*span>=m.duration*1000?"reveal":"answer";
+ const q=questions[index], my=current.answers?.[index]?.[uid];
+ const remaining=phase==="waiting"?-elapsed:phase==="answer"?m.duration*1000-(elapsed-index*span):0;
+ $("progress").textContent=done?"Duellen avslutad!":phase==="waiting"?"Matchen börjar strax":("Fråga "+(index+1)+" av "+questions.length);
+ $("clock").textContent=phase==="waiting"?"Start om "+Math.ceil(remaining/1000)+" s":phase==="answer"?Math.ceil(remaining/1000)+" s kvar":phase==="reveal"?"Rätt svar":"";
+ $("timerBar").style.width=(phase==="answer"?Math.max(0,remaining/(m.duration*1000)*100):phase==="waiting"?100:0)+"%";
+ const key=[room,m.startedAt,index,phase,my?.choice,pending.has(index)].join(":");
+ if(key!==lastKey){
+ lastKey=key;$("options").replaceChildren();$("word").textContent=done?"Resultat":phase==="waiting"?"Gör dig redo!":q.word;
+ $("prompt").hidden=done||phase==="waiting";
+ if(q&&phase!=="waiting")q.options.forEach((option,i)=>{
+ const b=document.createElement("button");b.textContent=String.fromCharCode(65+i)+". "+option;
+ b.disabled=phase!=="answer"||!!my||pending.has(index);
+ if(my?.choice===i)b.classList.add("selected");
+ if(phase==="reveal"&&i===q.correct)b.classList.add("correct");
+ if(phase==="reveal"&&my?.choice===i&&i!==q.correct)b.classList.add("wrong");
+ b.onclick=()=>answer(index,i);$("options").append(b);
+ });
+ $("feedback").textContent=done?"":phase==="reveal"?("Rätt betydelse: "+q.options[q.correct]):my||pending.has(index)?"Svar registrerat. Vänta på nästa fråga.":"";
+ }
+ const totals=Object.entries(current.players||{}).map(([id,p])=>{let score=0,right=0;questions.forEach((question,i)=>{
+ if(!done&&(i>index||i===index&&phase!=="reveal"))return;
+ const a=current.answers?.[i]?.[id];if(!a)return;
+ const ms=a.at-(m.startedAt+i*span);
+ if(a.choice===question.correct&&ms>=0&&ms<=m.duration*1000){right++;score+=500+Math.round(500*(1-ms/(m.duration*1000)));}
+ });return {name:p.name,score,right};}).sort((a,b)=>b.score-a.score);
+ $("scoreTitle").textContent=done?"Slutresultat":"Poängställning";
+ const rows=totals.map(p=>{const li=document.createElement("li");li.textContent=p.name+" · "+p.score+" p ("+p.right+" rätt)";return li;});$("scores").replaceChildren(...rows);
+}
+async function answer(index,choice){
+ const m=current?.match;if(!m||pending.has(index)||current.answers?.[index]?.[uid])return;
+ const elapsed=now()-m.startedAt-index*(m.duration*1000+GAP);if(elapsed<0||elapsed>=m.duration*1000)return;
+ pending.add(index);renderMatch();
+ try{await set(ref(db,"rooms/"+room+"/answers/"+index+"/"+uid),{choice,at:serverTimestamp()});}
+ catch(e){pending.delete(index);status("Svaret kunde inte registreras: "+e.message);renderMatch();}
+}
+setInterval(renderMatch,200);
