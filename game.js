@@ -1,4 +1,5 @@
 import {words} from "./words.js";
+import {slangWords} from "./slang-words.js";
 import {hpBanks} from "./hp-words.js";
 import {auth,db} from "./firebase.js";
 import {signInAnonymously,setPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -57,7 +58,7 @@ $("leave").onclick=async()=>{if(!room||busy)return;busy=true;controls();try{cons
 onValue(ref(db,".info/serverTimeOffset"),s=>{offset=s.val()||0;});
 try{await setPersistence(auth,browserSessionPersistence);uid=(await signInAnonymously(auth)).user.uid;status("Redo att spela.");controls();onValue(ref(db,"publicRooms"),snap=>{directory=snap.val()||{};directoryReady=true;renderDirectory();},()=>{directory={};directoryReady=false;renderDirectory();status("Rumslistan kräver de nya Firebase-reglerna.");});}catch(e){status("Anslutningen misslyckades: "+e.message);}
 
-const banks={chatgpt:words,...hpBanks,hp:Object.values(hpBanks).flat()};
+const banks={chatgpt:words,slang:slangWords,...hpBanks,hp:Object.values(hpBanks).flat()};
 function selectedBank(){return banks[$("category").value]||words;}
 function syncAmount(){
  const amount=$("amount"),max=selectedBank().length;
