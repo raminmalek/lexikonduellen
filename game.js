@@ -1,4 +1,5 @@
 import {words} from "./words.js";
+import {hpBanks} from "./hp-words.js";
 import {auth,db} from "./firebase.js";
 import {signInAnonymously,setPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {ref,set,update,onValue,serverTimestamp,onDisconnect} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
@@ -55,6 +56,15 @@ $("leave").onclick=async()=>{if(!room||busy)return;busy=true;controls();try{cons
 onValue(ref(db,".info/serverTimeOffset"),s=>{offset=s.val()||0;});
 try{await setPersistence(auth,browserSessionPersistence);uid=(await signInAnonymously(auth)).user.uid;status("Redo att spela.");controls();onValue(ref(db,"publicRooms"),snap=>{directory=snap.val()||{};directoryReady=true;renderDirectory();},()=>{directory={};directoryReady=false;renderDirectory();status("Rumslistan kräver de nya Firebase-reglerna.");});}catch(e){status("Anslutningen misslyckades: "+e.message);}
 
+const banks={chatgpt:words,...hpBanks,hp:Object.values(hpBanks).flat()};
+function selectedBank(){return banks[$("category").value]||words;}
+function syncAmount(){
+ const amount=$("amount"),max=selectedBank().length;
+ for(const option of amount.options)option.disabled=Number(option.value)>max;
+ if(Number(amount.value)>max)amount.value=String(Math.max(...Array.from(amount.options).map(o=>Number(o.value)).filter(v=>v<=max)));
+}
+$("category").addEventListener("change",syncAmount);
+syncAmount();
 const GAP=4000;
 const now=()=>Date.now()+offset;
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -63,7 +73,9 @@ $("start").onclick=async()=>{
  startBusy=true;$("start").disabled=true;
  try{
  const duration=Number($("duration").value),amount=Number($("amount").value);
- const questions=shuffle(words).slice(0,amount).map(w=>{const options=shuffle([w.correct,...w.wrong]);return {word:w.word,options,correct:options.indexOf(w.correct)};});
+ const bank=selectedBank();
+ if(amount>bank.length)throw new Error("För många frågor för den valda ordbanken.");
+ const questions=shuffle(bank).slice(0,amount).map(w=>{const options=shuffle([w.correct,...w.wrong]);return {word:w.word,options,correct:options.indexOf(w.correct)};});
  await update(ref(db),{["rooms/"+room+"/match"]:{startedAt:Math.round(now()+3000),duration,questions},["publicRooms/"+room+"/started"]:true});
  }catch(e){status("Kunde inte starta matchen: "+e.message);}finally{startBusy=false;$("start").disabled=false;}
 };
