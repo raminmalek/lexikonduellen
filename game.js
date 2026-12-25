@@ -43,6 +43,7 @@ async function enter(create,selectedCode){
  room=c;membership=changes;disconnect=cleanup;$("room").textContent=(create?n:directory[c]?.name||"Öppet")+" – spelrum";$("entry").hidden=true;$("lobby").hidden=false;
  unsubscribe=onValue(ref(db,roomPath),snap=>{
  const data=snap.val();if(!data||!data.players?.[uid]){resetLobby("Spelrummet har stängts.");return;}
+ if(current?.match?.startedAt!==data.match?.startedAt){pending.clear();lastKey="";lastScoreKey="";}
  current=data;renderMatch();
  $("players").replaceChildren();
  for(const [id,p] of Object.entries(data.players)){const li=document.createElement("li");li.textContent=p.name+(id===uid?" (du)":"")+(id===data.host?" · värd":"");$("players").append(li);}
@@ -84,9 +85,11 @@ function renderMatch(){
  const m=current?.match;
  $("matchSetup").hidden=!current||current.host!==uid||!!m;
  $("match").hidden=!m;
- if(!m){lastKey="";lastScoreKey="";return;}
+ if(!m){lastKey="";lastScoreKey="";$("restart").hidden=true;$("restartHint").hidden=true;return;}
  const questions=Object.values(m.questions), span=m.duration*1000+GAP, elapsed=now()-m.startedAt;
  const index=Math.max(0,Math.floor(elapsed/span)), done=index>=questions.length;
+ $("restart").hidden=!done||current.host!==uid;
+ $("restartHint").hidden=!done||current.host===uid;
  const phase=elapsed<0?"waiting":done?"done":elapsed-index*span>=m.duration*1000?"reveal":"answer";
  const q=questions[index], my=current.answers?.[index]?.[uid], selected=pending.get(index)?.choice ?? my?.choice;
  const remaining=phase==="waiting"?-elapsed:phase==="answer"?m.duration*1000-(elapsed-index*span):0;
@@ -143,4 +146,14 @@ async function answer(index,choice){
  catch(e){if(room===activeRoom&&pending.get(index)===token)status("Svaret kunde inte registreras: "+e.message);}
  finally{if(room===activeRoom&&pending.get(index)===token){pending.delete(index);renderMatch();}}
 }
+$("restart").onclick=async()=>{
+ const m=current?.match,activeRoom=room;
+ if(!activeRoom||!m||current.host!==uid||startBusy||now()<m.startedAt+Object.values(m.questions).length*(m.duration*1000+GAP))return;
+ startBusy=true;$("restart").disabled=true;
+ try{
+ await update(ref(db),{["rooms/"+activeRoom+"/match"]:null,["rooms/"+activeRoom+"/answers"]:null,["publicRooms/"+activeRoom+"/started"]:null});
+ if(room===activeRoom)status("Redo för en ny duell! Värden väljer inställningar.");
+ }catch(e){if(room===activeRoom)status("Kunde inte starta om: "+e.message);}
+ finally{startBusy=false;$("restart").disabled=false;}
+};
 setInterval(renderMatch,200);
