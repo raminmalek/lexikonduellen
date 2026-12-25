@@ -29,7 +29,7 @@
           ".validate": false
         },
         "match": {
-          ".write": "auth != null && data.parent().child('host').val() === auth.uid && !data.exists() && newData.exists()",
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && now >= (data.child('startedAt').val() + (data.child('duration').val() * 1000 + 4000) * (data.child('questions').child('29').exists() ? 30 : data.child('questions').child('19').exists() ? 20 : data.child('questions').child('9').exists() ? 10 : 5))))",
           ".validate": "newData.hasChildren(['startedAt','duration','questions'])",
           "startedAt": {
             ".validate": "newData.isNumber() && newData.val() >= now - 10000 && newData.val() <= now + 10000"
@@ -77,7 +77,8 @@
                 ".validate": false
               }
             }
-          }
+          },
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid && data.parent().child('match').exists() && now >= (data.parent().child('match').child('startedAt').val() + (data.parent().child('match').child('duration').val() * 1000 + 4000) * (data.parent().child('match').child('questions').child('29').exists() ? 30 : data.parent().child('match').child('questions').child('19').exists() ? 20 : data.parent().child('match').child('questions').child('9').exists() ? 10 : 5)) && !newData.exists()"
         }
       }
     },
@@ -102,7 +103,7 @@
           ".validate": false
         },
         "started": {
-          ".write": "auth != null && data.parent().child('host').val() === auth.uid && !data.exists() && newData.val() === true",
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid && ((!data.exists() && newData.val() === true) || (data.val() === true && !newData.exists() && root.child('rooms').child($room).child('match').exists() && now >= (root.child('rooms').child($room).child('match').child('startedAt').val() + (root.child('rooms').child($room).child('match').child('duration').val() * 1000 + 4000) * (root.child('rooms').child($room).child('match').child('questions').child('29').exists() ? 30 : root.child('rooms').child($room).child('match').child('questions').child('19').exists() ? 20 : root.child('rooms').child($room).child('match').child('questions').child('9').exists() ? 10 : 5))))",
           ".validate": "newData.val() === true"
         }
       }
