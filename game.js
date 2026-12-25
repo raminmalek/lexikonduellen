@@ -86,6 +86,8 @@ function renderMatch(){
  const m=current?.match;
  $("matchSetup").hidden=!current||current.host!==uid||!!m;
  $("match").hidden=!m;
+ $("playerList").hidden=!!m;
+ document.body.classList.toggle("in-match",!!m);
  if(!m){lastKey="";lastScoreKey="";$("restart").hidden=true;$("restartHint").hidden=true;return;}
  const questions=Object.values(m.questions), span=m.duration*1000+GAP, elapsed=now()-m.startedAt;
  const index=Math.max(0,Math.floor(elapsed/span)), done=index>=questions.length;
