@@ -1,4 +1,4 @@
-// Egenformulerade biologiska begreppsfrågor.
+// Människans biologi och longevity. Egenformulerade frågor; begrepp är inte behandlingsrekommendationer.
 export const biologyWords = [
   {
     "word": "apoptos",
@@ -18,16 +18,6 @@ export const biologyWords = [
       "överföring av RNA till DNA",
       "sammansmältning av könsceller",
       "nedbrytning av kromosomer"
-    ]
-  },
-  {
-    "word": "meios",
-    "correct": "reduktionsdelning som halverar kromosomantalet",
-    "wrong": [
-      "fördubbling av cellens kromosomantal utan delning",
-      "delning av bakterier",
-      "syntes av ribosomalt RNA",
-      "programmerad celldöd"
     ]
   },
   {
@@ -58,26 +48,6 @@ export const biologyWords = [
       "uppkomst av nya arter",
       "irreversibel celldifferentiering",
       "samverkan mellan två arter"
-    ]
-  },
-  {
-    "word": "endocytos",
-    "correct": "upptag av material genom membranblåsor",
-    "wrong": [
-      "frisättning av material genom membranblåsor",
-      "passiv diffusion av gaser",
-      "syntes av DNA",
-      "transport genom jonkanaler"
-    ]
-  },
-  {
-    "word": "exocytos",
-    "correct": "frisättning av innehåll när vesiklar förenas med cellmembranet",
-    "wrong": [
-      "upptag av partiklar i vesiklar",
-      "delning av cellkärnan",
-      "nedbrytning av mitokondrier",
-      "transport av vatten genom membran"
     ]
   },
   {
@@ -151,56 +121,6 @@ export const biologyWords = [
     ]
   },
   {
-    "word": "allel",
-    "correct": "variant av en gen vid ett visst locus",
-    "wrong": [
-      "en hel uppsättning kromosomer",
-      "en typ av ribosom",
-      "ett enzym för DNA-reparation",
-      "en sekvens som alltid kodar för flera proteiner"
-    ]
-  },
-  {
-    "word": "genotyp",
-    "correct": "en individs genetiska sammansättning",
-    "wrong": [
-      "en individs observerbara egenskaper",
-      "en arts ekologiska nisch",
-      "en organisms energibehov",
-      "en cells utvecklingsstadium"
-    ]
-  },
-  {
-    "word": "fenotyp",
-    "correct": "observerbara eller mätbara egenskaper hos en organism",
-    "wrong": [
-      "organismens fullständiga DNA-sekvens",
-      "antalet arter i en population",
-      "en specifik genvariant",
-      "kromosomernas position i cellen"
-    ]
-  },
-  {
-    "word": "kodon",
-    "correct": "tre nukleotider som anger en aminosyra eller stoppsignal vid translation",
-    "wrong": [
-      "tre sammanfogade aminosyror",
-      "en hel gen i en kromosom",
-      "en sekvens som alltid startar transkription",
-      "en kemisk modifiering av histoner"
-    ]
-  },
-  {
-    "word": "intron",
-    "correct": "sekvens som avlägsnas ur ett primärt RNA vid splitsning",
-    "wrong": [
-      "sekvens som alltid kodar för protein",
-      "enzym som bryter ned RNA",
-      "protein som binder till telomerer",
-      "kromosomens centrala fästpunkt"
-    ]
-  },
-  {
     "word": "telomer",
     "correct": "skyddande DNA-proteinstruktur vid en linjär kromosoms ände",
     "wrong": [
@@ -208,256 +128,6 @@ export const biologyWords = [
       "enzym som syntetiserar RNA",
       "del av ribosomens aktiva centrum",
       "signal för proteinutsöndring"
-    ]
-  },
-  {
-    "word": "heterozygot",
-    "correct": "med två olika alleler vid ett locus",
-    "wrong": [
-      "med två identiska alleler vid ett locus",
-      "med endast en kromosomuppsättning",
-      "med tre fullständiga kromosomuppsättningar",
-      "utan genetiskt material"
-    ]
-  },
-  {
-    "word": "genetisk drift",
-    "correct": "slumpmässig förändring av allelfrekvenser mellan generationer",
-    "wrong": [
-      "riktad mutation till följd av behov",
-      "förändring av genuttryck under dygnet",
-      "utbyte av gener mellan populationer",
-      "urval av egenskaper genom mänsklig avel"
-    ]
-  },
-  {
-    "word": "flaskhalseffekt",
-    "correct": "förändring av genetisk variation efter kraftig populationsminskning",
-    "wrong": [
-      "ökning av genflöde mellan arter",
-      "uppkomst av flera nya kromosomuppsättningar",
-      "ökning av mutationshastighet vid värme",
-      "anpassning av en enskild organism till träning"
-    ]
-  },
-  {
-    "word": "konvergent evolution",
-    "correct": "oberoende utveckling av liknande egenskaper i olika utvecklingslinjer",
-    "wrong": [
-      "uppdelning av en art i två isolerade populationer",
-      "ärftlig överföring av förvärvade egenskaper",
-      "slumpmässig förlust av alleler",
-      "korsning mellan två arter"
-    ]
-  },
-  {
-    "word": "homologi",
-    "correct": "likhet mellan strukturer till följd av gemensamt evolutionärt ursprung",
-    "wrong": [
-      "likhet som enbart beror på samma funktion",
-      "skillnad mellan könens kromosomantal",
-      "utbyte av gener mellan bakterier",
-      "förmåga att leva i samma miljö"
-    ]
-  },
-  {
-    "word": "genflöde",
-    "correct": "överföring av alleler mellan populationer",
-    "wrong": [
-      "slumpmässig förändring av allelfrekvenser inom en isolerad population",
-      "syntes av budbärar-RNA",
-      "nedbrytning av DNA",
-      "kopiering av kromosomer"
-    ]
-  },
-  {
-    "word": "allopatrisk artbildning",
-    "correct": "artbildning i geografiskt åtskilda populationer",
-    "wrong": [
-      "artbildning inom samma geografiska område",
-      "utdöende av en hel population",
-      "korsning inom samma art",
-      "säsongsbunden migration"
-    ]
-  },
-  {
-    "word": "fylogeni",
-    "correct": "organismers evolutionära släktskapsförhållanden",
-    "wrong": [
-      "organismers anatomiska storleksförhållanden",
-      "populationers energiförbrukning",
-      "arters geografiska utbredning",
-      "cellers livslängd"
-    ]
-  },
-  {
-    "word": "endosymbiosteorin",
-    "correct": "teorin att mitokondrier och plastider härstammar från upptagna bakterier",
-    "wrong": [
-      "teorin att cellkärnan alltid bildas genom mitos",
-      "teorin att alla virus utvecklats från svampar",
-      "teorin att arter aldrig förändras",
-      "teorin att fotosyntes sker i ribosomer"
-    ]
-  },
-  {
-    "word": "mutualism",
-    "correct": "samlevnad där båda parter gynnas",
-    "wrong": [
-      "samlevnad där båda skadas",
-      "samlevnad där en gynnas och den andra skadas",
-      "samlevnad där en gynnas och den andra är opåverkad",
-      "konkurrens om en gemensam resurs"
-    ]
-  },
-  {
-    "word": "kommensalism",
-    "correct": "samlevnad där en part gynnas och den andra är väsentligen opåverkad",
-    "wrong": [
-      "samlevnad där båda parter gynnas",
-      "samlevnad där båda skadas",
-      "samlevnad där en gynnas och den andra skadas",
-      "predation mellan två arter"
-    ]
-  },
-  {
-    "word": "ekologisk nisch",
-    "correct": "en arts resursutnyttjande och miljökrav",
-    "wrong": [
-      "ett områdes totala artantal",
-      "en organisms taxonomiska rang",
-      "en populations årliga födelsetal",
-      "ett ekosystems geografiska gräns"
-    ]
-  },
-  {
-    "word": "trofinivå",
-    "correct": "position i en näringskedja",
-    "wrong": [
-      "nivå av genetisk variation",
-      "grad av markförsurning",
-      "djup i en vattenmassa",
-      "taxonomisk rang"
-    ]
-  },
-  {
-    "word": "biomagnifikation",
-    "correct": "ökande halt av vissa ämnen uppåt i näringskedjan",
-    "wrong": [
-      "ökande biomassa inom en individ",
-      "ökande artrikedom efter invandring",
-      "minskande halt av ett ämne vid passage mellan trofinivåer",
-      "ökande syrehalt genom fotosyntes"
-    ]
-  },
-  {
-    "word": "eutrofiering",
-    "correct": "ökad näringstillförsel till ett ekosystem",
-    "wrong": [
-      "minskad tillgång till mineralnäring",
-      "ökad salthalt i sötvatten",
-      "förlust av organiskt material i mark",
-      "sänkning av vattentemperaturen"
-    ]
-  },
-  {
-    "word": "succession (ekologi)",
-    "correct": "gradvis förändring av artsammansättningen i ett område",
-    "wrong": [
-      "årlig migration mellan livsmiljöer",
-      "slumpmässig parning inom en population",
-      "omedelbar utrotning av samtliga arter",
-      "nedbrytning av DNA efter celldöd"
-    ]
-  },
-  {
-    "word": "autotrof",
-    "correct": "organism som bygger organiska ämnen från oorganiska kolkällor",
-    "wrong": [
-      "organism som enbart lever på andra djur",
-      "organism som saknar ämnesomsättning",
-      "organism som enbart bryter ned döda djur",
-      "organism som endast lever i syrefria miljöer"
-    ]
-  },
-  {
-    "word": "kemoautotrofi",
-    "correct": "organisk koluppbyggnad med energi från kemiska reaktioner",
-    "wrong": [
-      "koluppbyggnad driven enbart av ljus",
-      "nedbrytning av organiskt kol utan syre",
-      "upptag av organiskt kol genom predation",
-      "produktion av värme genom muskelarbete"
-    ]
-  },
-  {
-    "word": "nitrifikation",
-    "correct": "oxidation av ammoniak eller ammonium till nitrit och vidare till nitrat",
-    "wrong": [
-      "reduktion av nitrat till kvävgas",
-      "bindning av kvävgas till ammoniak",
-      "oxidation av glukos till koldioxid",
-      "upptag av vatten genom rötter"
-    ]
-  },
-  {
-    "word": "denitrifikation",
-    "correct": "reduktion av nitrat eller nitrit till gasformiga kväveföreningar",
-    "wrong": [
-      "oxidation av ammonium till nitrat",
-      "bindning av atmosfäriskt kväve till ammoniak",
-      "bildning av glukos från koldioxid",
-      "mineralisering av organiskt fosfor"
-    ]
-  },
-  {
-    "word": "mykorrhiza",
-    "correct": "samlevnad mellan svampar och växtrötter",
-    "wrong": [
-      "samlevnad mellan alger och koralldjur",
-      "bakteriers infektion av virus",
-      "nedbrytning av blad i vatten",
-      "pollinering genom vind"
-    ]
-  },
-  {
-    "word": "stomata",
-    "correct": "klyvöppningar som reglerar växters gasutbyte",
-    "wrong": [
-      "ledningsvävnad som transporterar socker",
-      "rotspetsarnas delningszoner",
-      "växtcellernas energiorganeller",
-      "pollenkornens yttersta skikt"
-    ]
-  },
-  {
-    "word": "xylem",
-    "correct": "växtvävnad för transport främst av vatten och mineraler",
-    "wrong": [
-      "växtvävnad för transport främst av socker",
-      "växtens yttre vaxskikt",
-      "växtens könsceller",
-      "växtens fotosyntetiska pigment"
-    ]
-  },
-  {
-    "word": "floem",
-    "correct": "växtvävnad för transport av bland annat socker",
-    "wrong": [
-      "växtvävnad för transport främst av vatten från rötterna",
-      "växtens skyddande kutikula",
-      "växtens pollenkorn",
-      "växtens vattenlagrande vakuol"
-    ]
-  },
-  {
-    "word": "fototropism",
-    "correct": "riktad tillväxt som svar på ljus",
-    "wrong": [
-      "riktad tillväxt som svar på gravitation",
-      "dygnsrytm oberoende av ljusriktning",
-      "färgförändring genom nedkylning",
-      "öppning av frön genom mekanisk nötning"
     ]
   },
   {
@@ -501,26 +171,6 @@ export const biologyWords = [
     ]
   },
   {
-    "word": "allosteri",
-    "correct": "reglering av ett proteins funktion via bindning vid en annan plats än dess aktiva centrum",
-    "wrong": [
-      "irreversibel nedbrytning av enzymet",
-      "syntes av ett nytt protein från RNA",
-      "transport av enzymet ut ur cellen",
-      "mutation av hela kromosomen"
-    ]
-  },
-  {
-    "word": "kompetitiv hämning",
-    "correct": "enzymhämning där hämmaren konkurrerar med substratet om bindning",
-    "wrong": [
-      "hämning genom nedbrytning av enzymets mRNA",
-      "hämning genom minskat uttryck av enzymets gen",
-      "hämning som alltid är irreversibel",
-      "hämning genom sänkt kroppstemperatur"
-    ]
-  },
-  {
     "word": "katabolism",
     "correct": "metabola reaktioner som bryter ned molekyler",
     "wrong": [
@@ -551,53 +201,603 @@ export const biologyWords = [
     ]
   },
   {
-    "word": "kemotaxi",
-    "correct": "riktad cellrörelse som svar på en kemisk gradient",
+    "word": "healthspan",
+    "correct": "den del av livet som tillbringas med god hälsa och funktion",
     "wrong": [
-      "riktad växttillväxt som svar på ljus",
-      "slumpmässig kromosomfördelning",
-      "elektrisk aktivering av hjärtmuskeln",
-      "passiv rörelse av vatten"
+      "total livslängd oavsett hälsotillstånd",
+      "förväntad återstående livslängd vid födseln",
+      "tid mellan två hälsoundersökningar",
+      "maximal dokumenterad livslängd för en art"
     ]
   },
   {
-    "word": "antigen",
-    "correct": "struktur som känns igen specifikt av immunsystemet",
+    "word": "lifespan",
+    "correct": "den totala tid en individ lever",
     "wrong": [
-      "protein som alltid dödar bakterier",
-      "cell som producerar insulin",
-      "enzym som bryter ned alla främmande proteiner",
-      "hormon som reglerar feber"
+      "antal år utan kronisk sjukdom",
+      "den uppskattade biologiska åldern",
+      "tiden mellan två celldelningar",
+      "antal år med fysisk självständighet"
     ]
   },
   {
-    "word": "opsonisering",
-    "correct": "märkning av mål som underlättar fagocytos",
+    "word": "biologisk ålder",
+    "correct": "uppskattning av åldersrelaterat biologiskt tillstånd",
     "wrong": [
-      "nedreglering av antikroppsproduktion",
-      "bildning av blodplättar",
-      "programmerad död av nervceller",
-      "transport av antigen genom cellkärnan"
+      "exakt tid sedan födseln",
+      "förväntat antal återstående levnadsår",
+      "den äldsta cellens faktiska ålder",
+      "antal år sedan puberteten"
     ]
   },
   {
-    "word": "klonal expansion",
-    "correct": "förökning av lymfocyter med samma antigenspecificitet",
+    "word": "epigenetisk klocka",
+    "correct": "statistisk modell som använder epigenetiska markörer för att uppskatta åldrande",
     "wrong": [
-      "slumpmässig celldöd i benmärgen",
-      "bildning av olika arter från en gemensam stamform",
-      "utbyte av kromosomer mellan könsceller",
-      "nedbrytning av antikroppar i levern"
+      "mätning av dygnsrytmen via kroppstemperatur",
+      "direkt räkning av alla celldelningar",
+      "mätning av kromosomantal",
+      "mätning av vilopuls under sömn"
     ]
   },
   {
-    "word": "antigenpresentation",
-    "correct": "visning av antigenfragment på MHC-molekyler för T-celler",
+    "word": "DunedinPACE",
+    "correct": "DNA-metyleringsbaserad skattning av biologisk åldrandetakt",
     "wrong": [
-      "frisättning av insulin från betaceller",
-      "upptag av syre i röda blodkroppar",
-      "syntes av komplement i levern",
-      "utsöndring av magsyra"
+      "test av maximal syreupptagningsförmåga",
+      "beräkning av njurens filtrationshastighet",
+      "mätning av telomerernas absoluta längd",
+      "skattning av insulinutsöndring"
+    ]
+  },
+  {
+    "word": "cellulär senescens",
+    "correct": "stabilt stopp i cellens delningsförmåga med förändrad cellfunktion",
+    "wrong": [
+      "omedelbar programmerad celldöd",
+      "tillfällig vila som alltid upphör vid stimulering",
+      "accelererad celldelning",
+      "omvandling av en cell till en könscell"
+    ]
+  },
+  {
+    "word": "SASP",
+    "correct": "utsöndringsprofil hos senescenta celler med bland annat inflammatoriska signalämnen",
+    "wrong": [
+      "enzymkomplex för ATP-produktion",
+      "protein som reparerar telomerer",
+      "hormonell signal från sköldkörteln",
+      "mekanism för upptag av glukos"
+    ]
+  },
+  {
+    "word": "senolytika",
+    "correct": "ämnen avsedda att selektivt eliminera senescenta celler",
+    "wrong": [
+      "ämnen som alltid stimulerar stamcellsdelning",
+      "ämnen som hämmar glukosupptag i tarmen",
+      "ämnen som ökar alla cellers livslängd",
+      "ämnen som blockerar apoptos i samtliga celler"
+    ]
+  },
+  {
+    "word": "senomorfika",
+    "correct": "ämnen avsedda att modifiera senescenta cellers skadliga fenotyp utan att döda dem",
+    "wrong": [
+      "ämnen som selektivt dödar senescenta celler",
+      "ämnen som förlänger alla telomerer",
+      "ämnen som skapar nya mitokondrier direkt",
+      "ämnen som permanent stoppar all celldelning"
+    ]
+  },
+  {
+    "word": "proteostas",
+    "correct": "upprätthållande av proteiners funktionella balans genom syntes, veckning och nedbrytning",
+    "wrong": [
+      "reglering av blodets pH",
+      "balans mellan natrium och kalium i blodet",
+      "reglering av DNA:s kromosomantal",
+      "balans mellan benbildning och bennedbrytning"
+    ]
+  },
+  {
+    "word": "mitofagi",
+    "correct": "selektiv autofagisk nedbrytning av mitokondrier",
+    "wrong": [
+      "nybildning av mitokondrier",
+      "delning av cellkärnan",
+      "nedbrytning av extracellulärt kollagen",
+      "syntes av mitokondriellt DNA"
+    ]
+  },
+  {
+    "word": "mitokondriell biogenes",
+    "correct": "bildning av nya mitokondriella beståndsdelar och ökad mitokondriell kapacitet",
+    "wrong": [
+      "selektiv nedbrytning av mitokondrier",
+      "produktion av laktat i cytoplasman",
+      "förkortning av kromosomernas ändar",
+      "nedbrytning av ribosomer"
+    ]
+  },
+  {
+    "word": "inflammaging",
+    "correct": "låggradig kronisk inflammation associerad med åldrande",
+    "wrong": [
+      "akut feberreaktion vid infektion",
+      "inflammation enbart efter muskelträning",
+      "åldersrelaterad minskning av all immunaktivitet",
+      "programmerad celldöd utan inflammation"
+    ]
+  },
+  {
+    "word": "immunosenescens",
+    "correct": "åldersrelaterade förändringar i immunsystemets funktion",
+    "wrong": [
+      "akut immunaktivering vid vaccination",
+      "selektiv nedbrytning av antikroppar i levern",
+      "medfödd total immunbrist",
+      "ökad produktion av röda blodkroppar"
+    ]
+  },
+  {
+    "word": "stamcellsutmattning",
+    "correct": "åldersrelaterad minskning av stamcellers regenerativa kapacitet",
+    "wrong": [
+      "ökad stamcellsproduktion efter fysisk aktivitet",
+      "tillfällig brist på glukos i stamceller",
+      "förlust av en enskild kromosom i alla celler",
+      "ökad differentiering till könsceller"
+    ]
+  },
+  {
+    "word": "genomisk instabilitet",
+    "correct": "ökad benägenhet att förvärva förändringar i arvsmassan",
+    "wrong": [
+      "stabil nedreglering av genuttryck utan DNA-förändring",
+      "normal överföring av alleler vid befruktning",
+      "minskning av blodets glukosvariation",
+      "förbättrad DNA-reparation"
+    ]
+  },
+  {
+    "word": "dysbios",
+    "correct": "förändrad sammansättning eller funktion hos ett mikrobiellt samhälle",
+    "wrong": [
+      "fullständig frånvaro av bakterier i kroppen",
+      "normal celldelning hos tarmepitel",
+      "ökad mängd mitokondrier i muskelceller",
+      "nedbrytning av protein i magsäcken"
+    ]
+  },
+  {
+    "word": "mTOR",
+    "correct": "kinas som integrerar signaler om näring, tillväxt och energi",
+    "wrong": [
+      "enzym som förlänger telomerer",
+      "hormon som direkt transporterar syre",
+      "protein som enbart bryter ned laktat",
+      "receptor för melatonin"
+    ]
+  },
+  {
+    "word": "AMPK",
+    "correct": "energikänsligt kinas som aktiveras vid låg cellulär energitillgång",
+    "wrong": [
+      "enzym som förlänger kromosomer",
+      "hormon som utsöndras av betaceller",
+      "protein som transporterar syre i blodet",
+      "receptor för kortisol"
+    ]
+  },
+  {
+    "word": "sirtuiner",
+    "correct": "familj av NAD-beroende enzymer som bland annat modifierar proteiner",
+    "wrong": [
+      "grupp av hormoner från binjurebarken",
+      "familj av membrankanaler för natrium",
+      "grupp av antikroppar mot virus",
+      "enzymer som enbart syntetiserar glukos"
+    ]
+  },
+  {
+    "word": "NAD+",
+    "correct": "koenzym som deltar i redoxreaktioner och fungerar som substrat för vissa enzymer",
+    "wrong": [
+      "strukturellt protein i kollagenfibrer",
+      "hormon som reglerar kalcium",
+      "fettsyra som lagras i fettväv",
+      "signalsubstans i neuromuskulära synapser"
+    ]
+  },
+  {
+    "word": "hormes",
+    "correct": "adaptiv gynnsam respons på en låg dos av en potentiellt skadlig stressor",
+    "wrong": [
+      "irreversibel skada vid alla exponeringsnivåer",
+      "linjärt ökad effekt oberoende av dos",
+      "fullständig frånvaro av fysiologisk stress",
+      "minskning av alla hormonnivåer med åldern"
+    ]
+  },
+  {
+    "word": "oxidativ stress",
+    "correct": "obalans mellan reaktiva syreföreningar och kroppens redoxförsvar",
+    "wrong": [
+      "brist på syre i arteriellt blod",
+      "ökad ATP-produktion utan redoxförändring",
+      "ökad koldioxidnivå i blodet",
+      "minskad proteinomsättning i muskler"
+    ]
+  },
+  {
+    "word": "AGE-produkter",
+    "correct": "avancerade slutprodukter från icke-enzymatisk glykering",
+    "wrong": [
+      "proteiner som enbart bildas under celldelning",
+      "produkter från nedbrytning av telomerer",
+      "ketonkroppar från levern",
+      "hormoner som reglerar tillväxt"
+    ]
+  },
+  {
+    "word": "glykering",
+    "correct": "icke-enzymatisk bindning av socker till exempelvis proteiner",
+    "wrong": [
+      "enzymatisk syntes av glykogen",
+      "nedbrytning av glukos till pyruvat",
+      "upptag av glukos via GLUT4",
+      "syntes av glukos från aminosyror"
+    ]
+  },
+  {
+    "word": "ApoB",
+    "correct": "protein som finns i aterogena lipoproteinpartiklar och används som markör för deras antal",
+    "wrong": [
+      "enzym som bryter ned triglycerider i tarmen",
+      "protein som huvudsakligen transporterar syre",
+      "hormon som stimulerar insulinfrisättning",
+      "markör för benmineralisering"
+    ]
+  },
+  {
+    "word": "Lp(a)",
+    "correct": "LDL-liknande partikel med apolipoprotein(a) kopplat till ApoB",
+    "wrong": [
+      "lipoprotein som enbart transporterar kostfett",
+      "enzym för kolesterolsyntes",
+      "hormon från fettväven",
+      "protein som reglerar blodets glukos"
+    ]
+  },
+  {
+    "word": "hs-CRP",
+    "correct": "högkänslig analys av C-reaktivt protein som inflammationsmarkör",
+    "wrong": [
+      "analys av långtidsglukos",
+      "mätning av hjärtats ejektionsfraktion",
+      "mätning av fria fettsyror",
+      "analys av DNA-metyleringsålder"
+    ]
+  },
+  {
+    "word": "HbA1c",
+    "correct": "glykerat hemoglobin som speglar glukosnivåer under föregående månader",
+    "wrong": [
+      "mått på den aktuella insulinhalten",
+      "mått på syremättnad i artärblod",
+      "markör för njurens filtrationshastighet",
+      "mått på antalet aterogena partiklar"
+    ]
+  },
+  {
+    "word": "HOMA-IR",
+    "correct": "skattning av insulinresistens utifrån fasteglukos och fasteinsulin",
+    "wrong": [
+      "direkt mätning av mitokondriell respiration",
+      "beräkning av basalmetabolism från kroppsvikt",
+      "mätning av pulsvågens hastighet",
+      "skattning av fettmassa från bentäthet"
+    ]
+  },
+  {
+    "word": "insulinkänslighet",
+    "correct": "hur väl vävnader svarar på insulin",
+    "wrong": [
+      "hur mycket insulin som bryts ned i magsäcken",
+      "hur snabbt glukagon utsöndras efter måltid",
+      "hur mycket glukos som finns lagrat i skelettet",
+      "hur snabbt insulin filtreras i lungorna"
+    ]
+  },
+  {
+    "word": "metabol flexibilitet",
+    "correct": "förmåga att växla mellan energisubstrat efter tillgång och behov",
+    "wrong": [
+      "förmåga att böja leder under belastning",
+      "förmåga att alltid använda enbart glukos",
+      "förmåga att lagra obegränsat med glykogen",
+      "förmåga att hålla oförändrad puls vid träning"
+    ]
+  },
+  {
+    "word": "visceralt fett",
+    "correct": "fettväv kring organen i bukhålan",
+    "wrong": [
+      "fettväv direkt under huden",
+      "fett inuti benmärgen",
+      "fett i cellmembran",
+      "fett i blodets lipoproteiner"
+    ]
+  },
+  {
+    "word": "DEXA",
+    "correct": "röntgenbaserad metod för bland annat bentäthet och kroppssammansättning",
+    "wrong": [
+      "ultraljudsmetod för mätning av blodtryck",
+      "blodprov för epigenetisk ålder",
+      "metod för att mäta hjärnans elektriska aktivitet",
+      "spirometrisk mätning av lungvolym"
+    ]
+  },
+  {
+    "word": "VO2max",
+    "correct": "maximal syreupptagningsförmåga vid intensivt arbete",
+    "wrong": [
+      "maximal ventilation oberoende av syreupptag",
+      "maximal blodglukosnivå under arbete",
+      "maximal hjärtfrekvens i vila",
+      "maximal koldioxidkoncentration i utandningsluft"
+    ]
+  },
+  {
+    "word": "HRV",
+    "correct": "variation i tidsintervallen mellan hjärtslagen",
+    "wrong": [
+      "antal hjärtslag per minut",
+      "skillnaden mellan systoliskt och diastoliskt blodtryck",
+      "förhållandet mellan syreupptag och ventilation",
+      "hjärtats maximala slagvolym"
+    ]
+  },
+  {
+    "word": "pulsvågshastighet",
+    "correct": "hastigheten med vilken en tryckvåg fortplantas längs artärerna",
+    "wrong": [
+      "hastigheten hos enskilda erytrocyter i kapillärer",
+      "antal hjärtslag under en minut",
+      "hastigheten hos nervimpulser till hjärtat",
+      "andningsfrekvens under belastning"
+    ]
+  },
+  {
+    "word": "endotelfunktion",
+    "correct": "blodkärlens innersta cellagers förmåga att bland annat reglera kärltonus",
+    "wrong": [
+      "hjärtklaffarnas förmåga att förhindra återflöde",
+      "njurtubulis förmåga att återabsorbera glukos",
+      "lungalveolernas förmåga att producera slem",
+      "skelettets förmåga att lagra glykogen"
+    ]
+  },
+  {
+    "word": "cirkadisk rytm",
+    "correct": "biologisk rytm med ungefär ett dygns period",
+    "wrong": [
+      "rytm med exakt en veckas period",
+      "variation mellan enskilda hjärtslag",
+      "regelbunden variation över en menstruationscykel",
+      "andningsrytm under en minut"
+    ]
+  },
+  {
+    "word": "DLMO",
+    "correct": "tidpunkten då melatonin börjar stiga under svag belysning",
+    "wrong": [
+      "tidpunkten då kortisol når sitt morgonmaximum",
+      "tidpunkten för maximal kroppstemperatur",
+      "tidpunkten då blodsockret är som lägst",
+      "tidpunkten för första REM-periodens slut"
+    ]
+  },
+  {
+    "word": "sömnarkitektur",
+    "correct": "fördelning och organisation av sömnstadier under natten",
+    "wrong": [
+      "antal timmar mellan sista måltid och läggdags",
+      "enbart total tid i sängen",
+      "variation i blodtryck under dagen",
+      "sovrummets fysiska utformning"
+    ]
+  },
+  {
+    "word": "sömntryck",
+    "correct": "homeostatisk sömnbenägenhet som ökar under vakenhet",
+    "wrong": [
+      "blodtryck uppmätt under sömn",
+      "luftvägstryck vid CPAP-behandling",
+      "melatoninets maximala plasmanivå",
+      "antal REM-perioder per natt"
+    ]
+  },
+  {
+    "word": "tidsbegränsat ätande",
+    "correct": "ätande inom ett avgränsat dagligt tidsfönster",
+    "wrong": [
+      "kost med obligatoriskt energiunderskott",
+      "kost helt utan kolhydrater",
+      "intag av enbart flytande föda",
+      "fasta som alltid pågår minst två dygn"
+    ]
+  },
+  {
+    "word": "kalorirestriktion",
+    "correct": "minskat energiintag utan avsiktlig näringsbrist",
+    "wrong": [
+      "uteslutning av alla fetter ur kosten",
+      "minskat proteinintag oberoende av energi",
+      "ökad energiförbrukning enbart genom träning",
+      "ätande inom ett tidsfönster utan krav på lägre energiintag"
+    ]
+  },
+  {
+    "word": "ketogenes",
+    "correct": "bildning av ketonkroppar främst i levern",
+    "wrong": [
+      "syntes av glykogen i muskler",
+      "nedbrytning av ketonkroppar till energi i perifera vävnader",
+      "bildning av laktat från pyruvat",
+      "bildning av kolesterol i tarmen"
+    ]
+  },
+  {
+    "word": "myokiner",
+    "correct": "signalämnen som frisätts från skelettmuskulatur",
+    "wrong": [
+      "hormoner som enbart frisätts från sköldkörteln",
+      "proteiner som transporterar syre i blodet",
+      "enzymer som bryter ned mat i tarmen",
+      "antikroppar från plasmaceller"
+    ]
+  },
+  {
+    "word": "anabol resistens",
+    "correct": "minskat muskelproteinsyntessvar på anabola stimuli",
+    "wrong": [
+      "minskat glukosupptag som svar på insulin",
+      "ökad muskelnedbrytning enbart vid akut infektion",
+      "ökad effekt av samma proteindos",
+      "förmåga att helt förhindra muskelförlust"
+    ]
+  },
+  {
+    "word": "sarkopeni",
+    "correct": "åldersrelaterad eller sekundär förlust av muskelstyrka och muskelmassa eller muskelkvalitet",
+    "wrong": [
+      "förlust av enbart benmineral",
+      "ökad mängd visceralt fett",
+      "inflammation i ledkapseln",
+      "förlust av enbart kroppsvatten"
+    ]
+  },
+  {
+    "word": "rapamycin",
+    "correct": "läkemedel som via FKBP12 hämmar framför allt mTORC1",
+    "wrong": [
+      "läkemedel som direkt aktiverar alla sirtuiner",
+      "enzym som förlänger telomerer",
+      "vitamin som ökar järnupptaget",
+      "hormon som binder insulinreceptorn"
+    ]
+  },
+  {
+    "word": "metformin",
+    "correct": "biguanid som bland annat minskar leverns glukosproduktion",
+    "wrong": [
+      "insulinanalog med mycket lång verkningstid",
+      "läkemedel som direkt blockerar kolesterolupptag i tarmen",
+      "läkemedel som ökar glukosåterupptag i njuren",
+      "syntetiskt tillväxthormon"
+    ]
+  },
+  {
+    "word": "surrogatmarkör",
+    "correct": "mätbart ersättningsmått för ett kliniskt utfall",
+    "wrong": [
+      "direkt observation av total dödlighet",
+      "garanti för att en behandling förlänger livet",
+      "slumpmässig fördelning av studiedeltagare",
+      "en biverkning som alltid kräver behandling"
+    ]
+  },
+  {
+    "word": "all-cause mortality",
+    "correct": "dödlighet oavsett dödsorsak",
+    "wrong": [
+      "dödlighet enbart av hjärt-kärlsjukdom",
+      "andel som insjuknar i cancer",
+      "förväntad sjukdomsfri livslängd",
+      "antal sjukhusinläggningar per år"
+    ]
+  },
+  {
+    "word": "frailty",
+    "correct": "ökad sårbarhet för stressorer till följd av minskad fysiologisk reserv",
+    "wrong": [
+      "isolerad låg bentäthet",
+      "låg kroppsvikt oberoende av funktion",
+      "nedsatt synskärpa enbart",
+      "övergående muskeltrötthet efter träning"
+    ]
+  },
+  {
+    "word": "greppstyrka",
+    "correct": "kraft som kan utvecklas vid handens grepp",
+    "wrong": [
+      "maximal syreupptagning under löpning",
+      "rörlighet i handleden",
+      "hastighet i nervledning genom underarmen",
+      "armens totala muskelmassa"
+    ]
+  },
+  {
+    "word": "IGF-1",
+    "correct": "tillväxtfaktor som bland annat förmedlar effekter av tillväxthormon",
+    "wrong": [
+      "hormon som sänker blodkalcium genom njurarna",
+      "enzym som bryter ned insulin",
+      "protein som förlänger telomerer",
+      "hormon som enbart stimulerar melatoninproduktion"
+    ]
+  },
+  {
+    "word": "telomeras",
+    "correct": "enzym som kan förlänga telomerernas DNA",
+    "wrong": [
+      "enzym som bryter ned kollagen",
+      "enzym som syntetiserar ATP via protongradient",
+      "protein som transporterar fettsyror",
+      "enzym som kopierar mRNA till protein"
+    ]
+  },
+  {
+    "word": "DNA-metylering",
+    "correct": "kemisk modifiering av DNA genom tillägg av metylgrupper",
+    "wrong": [
+      "utbyte av hela kromosomer mellan celler",
+      "syntes av DNA från protein",
+      "nedbrytning av RNA till aminosyror",
+      "fördubbling av antalet mitokondrier"
+    ]
+  },
+  {
+    "word": "NRF2",
+    "correct": "transkriptionsfaktor som reglerar bland annat cellulära antioxidant- och stressresponser",
+    "wrong": [
+      "receptor för insulin på muskelceller",
+      "enzym som förlänger telomerer",
+      "hormon från tallkottkörteln",
+      "protein som utgör huvuddelen av hemoglobin"
+    ]
+  },
+  {
+    "word": "PGC-1α",
+    "correct": "transkriptionskoaktivator viktig för bland annat mitokondriell biogenes",
+    "wrong": [
+      "enzym som bryter ned DNA vid apoptos",
+      "hormon som utsöndras från betaceller",
+      "strukturprotein i röda blodkroppar",
+      "receptor för LDL-partiklar"
+    ]
+  },
+  {
+    "word": "GLUT4",
+    "correct": "insulin- och kontraktionsreglerad glukostransportör i bland annat skelettmuskulatur",
+    "wrong": [
+      "enzym som omvandlar glukos till glykogen",
+      "receptor för glukagon i levern",
+      "transportprotein för syre i blodet",
+      "jonkanal som reglerar hjärtfrekvens"
     ]
   }
 ];
