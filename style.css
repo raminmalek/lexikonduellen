@@ -31,3 +31,5 @@ body.in-match #leave{width:auto;padding:8px 16px;background:transparent;color:#b
 body.in-match footer{margin-top:12px}
 @media(min-width:760px){.match-grid{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px}.score-panel{position:sticky;top:12px}}
 @media(max-width:759px){body.in-match main{width:min(100%,520px);padding:16px}body.in-match{padding:8px}.score-panel{padding:12px}}
+
+.profile-card{background:#15202e;border:1px solid #354254;border-radius:12px;padding:14px;margin-bottom:12px}.profile-card h2{margin:5px 0}.profile-card p{font-size:13px;margin:6px 0}.profile-card #changeName{background:transparent;color:#e6c58b;border:1px solid #526075;width:auto;padding:7px 12px}
