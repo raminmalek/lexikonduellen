@@ -67,7 +67,7 @@ async function enter(create,selectedCode){
  unsubscribe=onValue(ref(db,roomPath),snap=>{
  const data=snap.val();if(!data||!data.players?.[uid]){resetLobby("Spelrummet har stängts.");return;}
  if(current?.match?.startedAt!==data.match?.startedAt){pending.clear();lastKey="";lastScoreKey="";}
- current=data;renderMatch();
+ current=data;renderBots();renderMatch();
  $("players").replaceChildren();
  for(const [id,p] of Object.entries(data.players)){const li=document.createElement("li");li.textContent=p.name+(id===uid?" (du)":"")+(id===data.host?" · värd":"")+(data.match&&firstQuestion(p,data.match)>0?" · Sen anslutning":"");$("players").append(li);}
  },()=>resetLobby("Spelrummet har stängts eller anslutningen förlorats."));
@@ -90,18 +90,66 @@ function syncAmount(){
 $("category").addEventListener("change",syncAmount);
 syncAmount();
 const GAP=4000;
+const botLevels=[
+ {name:"Nybörjaren",p:.35,min:7,max:14},
+ {name:"Gymnasisten",p:.55,min:5,max:12},
+ {name:"Akademikern",p:.75,min:3,max:10},
+ {name:"Lexikografen",p:.90,min:2,max:7},
+ {name:"Oraklet",p:.98,min:.5,max:4}
+];
+let botBusy=false,botListKey="";
+function renderBots(){
+ const bots=current?.bots||{},host=current?.host===uid&&!!current&&!current.match;
+ const key=JSON.stringify([room,bots,host,botBusy]);
+ if(key===botListKey)return;botListKey=key;
+ $("botControls").hidden=!host;
+ $("addBot").disabled=botBusy||Object.keys(bots).length>=5;
+ $("botList").replaceChildren(...Object.entries(bots).map(([id,level])=>{
+ const li=document.createElement("li");li.className="bot-row";
+ const text=document.createElement("span");text.textContent="🤖 "+botLevels[level].name+" · Datorspelare";li.append(text);
+ if(host){const b=document.createElement("button");b.type="button";b.textContent="Ta bort";b.disabled=botBusy;b.onclick=()=>changeBot(id,null);li.append(b);}return li;
+ }));
+}
+async function changeBot(id,level){
+ if(!room||current?.host!==uid||current.match||botBusy||startBusy)return;
+ botBusy=true;renderBots();
+ try{await set(ref(db,"rooms/"+room+"/bots/"+id),level);}
+ catch(e){status("Kunde inte ändra datorspelare: "+e.message);}
+ finally{botBusy=false;renderBots();}
+}
+$("addBot").onclick=()=>{const id=Array.from({length:5},(_,i)=>"bot"+i).find(id=>current?.bots?.[id]===undefined);if(id)changeBot(id,Number($("botLevel").value));};
+function botRandom(seed,index,salt){
+ let x=(seed ^ Math.imul(index+1,0x9e3779b1) ^ Math.imul(salt+1,0x85ebca6b))>>>0;
+ x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
+ return ((x^(x>>>16))>>>0)/4294967296;
+}
+function botTotals(m,index,phase,done){
+ const questions=Object.values(m.questions);
+ return Object.entries(m.bots||{}).map(([id,b])=>{
+ const l=botLevels[b.level];let score=0,right=0;
+ questions.forEach((q,i)=>{
+ if(!done&&(i>index||i===index&&phase!=="reveal"))return;
+ const delay=(l.min+(l.max-l.min)*botRandom(b.seed,i,1))/15*m.duration*1000;
+ if(botRandom(b.seed,i,0)<l.p){right++;score+=500+Math.round(500*(1-delay/(m.duration*1000)));}
+ });
+ return {id:"computer-"+id,name:"🤖 "+l.name,score,right,first:0,bot:true};
+ });
+}
 function firstQuestion(p,m){return Math.max(0,Math.ceil(((p?.joinedAt||0)-m.startedAt)/(m.duration*1000+GAP)));}
 const now=()=>Date.now()+offset;
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 $("start").onclick=async()=>{
- if(!room||current?.host!==uid||current.match||startBusy)return;
+ if(!room||current?.host!==uid||current.match||startBusy||botBusy)return;
  startBusy=true;$("start").disabled=true;
  try{
  const duration=Number($("duration").value),amount=Number($("amount").value);
  const bank=selectedBank();
  if(amount>bank.length)throw new Error("För många frågor för den valda ordbanken.");
  const questions=shuffle(bank).slice(0,amount).map(w=>{const options=shuffle([w.correct,...w.wrong]);return {word:w.word,options,correct:options.indexOf(w.correct)};});
- await update(ref(db),{["rooms/"+room+"/match"]:{startedAt:Math.round(now()+3000),duration,questions,id:code(),roster:Object.fromEntries(Object.keys(current.players).map(id=>[id,true]))},["publicRooms/"+room+"/started"]:true});
+ const bots=Object.fromEntries(Object.entries(current.bots||{}).map(([id,level])=>[id,{level,seed:crypto.getRandomValues(new Uint32Array(1))[0]}]));
+ const match={startedAt:Math.round(now()+3000),duration,questions,id:code(),roster:Object.fromEntries(Object.keys(current.players).map(id=>[id,true]))};
+ if(Object.keys(bots).length)match.bots=bots;
+ await update(ref(db),{["rooms/"+room+"/match"]:match,["publicRooms/"+room+"/started"]:true});
  }catch(e){status("Kunde inte starta matchen: "+(e.code||"")+" "+e.message+" Kontrollera att reglerna för ranking är publicerade.");console.error("Match start failed",e);}finally{startBusy=false;$("start").disabled=false;}
 };
 let lastKey="",lastScoreKey="";
@@ -156,13 +204,13 @@ function renderMatch(){
  $("match").hidden=!m;
  $("playerList").hidden=!!m;
  document.body.classList.toggle("in-match",!!m);
- if(!m){lastKey="";lastScoreKey="";$("restart").hidden=true;$("restartHint").hidden=true;return;}
+ if(!m){renderBots();lastKey="";lastScoreKey="";$("restart").hidden=true;$("restartHint").hidden=true;return;}
  const questions=Object.values(m.questions), span=m.duration*1000+GAP, elapsed=now()-m.startedAt;
  const index=Math.max(0,Math.floor(elapsed/span)), done=index>=questions.length;
  $("restart").hidden=!done||current.host!==uid;
  $("restartHint").hidden=!done||current.host===uid;
  if(done)maybeSave(m);
- $("rankSaveHint").textContent=done?(m.id?(records[room]?.[m.id]?"Matchresultat registrerat.":Object.keys(m.roster||{}).length<2?"Solomatch – ingen ranking.":"Sparar rankingresultat…"):"Match utan ranking."):"";
+ $("rankSaveHint").textContent=done?(m.id?(Object.keys(m.roster||{}).length<2?"Träningsmatch – ingen ranking.":records[room]?.[m.id]?"Matchresultat registrerat.":"Sparar rankingresultat…"):"Match utan ranking."):"";
  const phase=elapsed<0?"waiting":done?"done":elapsed-index*span>=m.duration*1000?"reveal":"answer";
  const first=firstQuestion(current.players?.[uid],m), waitingForQuestion=!done&&index<first;
  const q=questions[index], my=current.answers?.[index]?.[uid], selected=pending.get(index)?.choice ?? my?.choice;
@@ -191,7 +239,7 @@ function renderMatch(){
  const a=current.answers?.[i]?.[id];if(!a)return;
  const ms=a.at-(m.startedAt+i*span);
  if(a.choice===question.correct&&ms>=0&&ms<=m.duration*1000){right++;score+=500+Math.round(500*(1-ms/(m.duration*1000)));}
- });return {id,name:p.name,score,right,first:firstQuestion(p,m)};}).sort((a,b)=>b.score-a.score);
+ });return {id,name:p.name,score,right,first:firstQuestion(p,m)};}).concat(botTotals(m,index,phase,done)).sort((a,b)=>b.score-a.score);
  $("scoreTitle").textContent=done?"Slutresultat":"Poängställning";
  const scoreKey=JSON.stringify([room,totals]);if(scoreKey!==lastScoreKey){
  lastScoreKey=scoreKey;
@@ -207,7 +255,7 @@ function renderMatch(){
  const track=document.createElement("div");track.className="score-track";
  const fill=document.createElement("div");fill.className="score-fill";fill.style.width=(leader?p.score/leader*100:0)+"%";fill.style.backgroundColor=color;track.append(fill);
  const note=document.createElement("small");note.textContent=p.right+" rätt · "+(i===0?(totals.length<2?"Ensam spelare":leader===second?"Delad ledning":"Leder med "+(leader-second).toLocaleString("sv-SE")+" p"):p.score===leader?"Delad ledning": "−"+(leader-p.score).toLocaleString("sv-SE")+" p till ledaren");
- li.append(head,track,note);if(p.first>0){const late=document.createElement("small");late.className="late-join";late.textContent="SEN ANSLUTNING · "+(p.first>=questions.length?"Spelar nästa duell":"Från fråga "+(p.first+1));li.append(late);}return li;
+ li.append(head,track,note);if(p.bot){const tag=document.createElement("small");tag.className="late-join";tag.textContent="DATORSPELARE · Ej rankinggrundande";li.append(tag);}if(p.first>0){const late=document.createElement("small");late.className="late-join";late.textContent="SEN ANSLUTNING · "+(p.first>=questions.length?"Spelar nästa duell":"Från fråga "+(p.first+1));li.append(late);}return li;
  });$("scores").replaceChildren(...rows);
  }
 }
