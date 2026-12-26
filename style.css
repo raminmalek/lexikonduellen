@@ -35,3 +35,5 @@ body.in-match footer{margin-top:12px}
 .profile-card{background:#15202e;border:1px solid #354254;border-radius:12px;padding:14px;margin-bottom:12px}.profile-card h2{margin:5px 0}.profile-card p{font-size:13px;margin:6px 0}.profile-card #changeName{background:transparent;color:#e6c58b;border:1px solid #526075;width:auto;padding:7px 12px}
 
 .ranking-card h3{color:#e6c58b}.ranking-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.ranking-table th,.ranking-table td{text-align:left;padding:8px 4px;border-bottom:1px solid #354254;overflow-wrap:anywhere}.ranking-table th:nth-child(n+3),.ranking-table td:nth-child(n+3){text-align:right}.ranking-card p,#rankSaveHint{font-size:12px;color:#bfc9d7}
+
+#botList{list-style:none;padding:0;margin:0}.bot-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.bot-row button{width:auto;margin:0;padding:5px 10px;background:transparent;color:#e6c58b;border:1px solid #526075;font-size:12px}#addBot{background:transparent;color:#e6c58b;border:1px solid #526075}#botControls p{margin:6px 0}
