@@ -32,8 +32,8 @@
           ".validate": false
         },
         "match": {
-          ".write": "auth != null && data.parent().child('host').val() === auth.uid && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && now >= (data.child('startedAt').val() + (data.child('duration').val() * 1000 + 4000) * (data.child('questions').child('29').exists() ? 30 : data.child('questions').child('19').exists() ? 20 : data.child('questions').child('9').exists() ? 10 : 5))))",
-          ".validate": "newData.hasChildren(['startedAt','duration','questions'])",
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && (!data.child('id').exists() || root.child('rankedMatches').child($room).child(data.child('id').val()).exists()) && now >= (data.child('startedAt').val() + (data.child('duration').val() * 1000 + 4000) * (data.child('questions').child('29').exists() ? 30 : data.child('questions').child('19').exists() ? 20 : data.child('questions').child('9').exists() ? 10 : 5))))",
+          ".validate": "newData.hasChildren(['startedAt','duration','questions','roster','id'])",
           "startedAt": {
             ".validate": "newData.isNumber() && newData.val() >= now - 10000 && newData.val() <= now + 10000"
           },
@@ -63,6 +63,15 @@
           },
           "$other": {
             ".validate": false
+          },
+          "roster": {
+            ".validate": "newData.hasChildren()",
+            "$uid": {
+              ".validate": "newData.val() === true && root.child('rooms').child($room).child('players').child($uid).exists()"
+            }
+          },
+          "id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{8}$/)"
           }
         },
         "answers": {
@@ -113,13 +122,35 @@
     },
     "profiles": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
+        ".read": "auth != null",
         "name": {
           ".write": "auth != null && auth.uid === $uid && newData.exists()",
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
         },
         "$other": {
           ".validate": false
+        }
+      },
+      ".read": "auth != null"
+    },
+    "rankedMatches": {
+      ".read": "auth != null",
+      "$room": {
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('rooms').child($room).child('match').child('id').val() === $id && root.child('rooms').child($room).child('match').child('roster').child(auth.uid).val() === true && root.child('rooms').child($room).child('players').child(auth.uid).exists() && now >= (root.child('rooms').child($room).child('match').child('startedAt').val() + (root.child('rooms').child($room).child('match').child('duration').val()*1000+4000)*(root.child('rooms').child($room).child('match').child('questions').child('29').exists()?30:root.child('rooms').child($room).child('match').child('questions').child('19').exists()?20:root.child('rooms').child($room).child('match').child('questions').child('9').exists()?10:5))",
+          ".validate": "newData.hasChildren(['endedAt','scores']) && newData.child('endedAt').val() === (root.child('rooms').child($room).child('match').child('startedAt').val() + (root.child('rooms').child($room).child('match').child('duration').val()*1000+4000)*(root.child('rooms').child($room).child('match').child('questions').child('29').exists()?30:root.child('rooms').child($room).child('match').child('questions').child('19').exists()?20:root.child('rooms').child($room).child('match').child('questions').child('9').exists()?10:5))",
+          "endedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "scores": {
+            ".validate": "newData.hasChildren()",
+            "$uid": {
+              ".validate": "root.child('rooms').child($room).child('match').child('roster').child($uid).val() === true && newData.isNumber() && newData.val() >= -1 && newData.val() <= 30000"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }
