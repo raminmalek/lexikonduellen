@@ -72,6 +72,20 @@
           },
           "id": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{8}$/)"
+          },
+          "bots": {
+            "$bot": {
+              ".validate": "$bot.matches(/^bot[0-4]$/) && newData.hasChildren(['level','seed'])",
+              "level": {
+                ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 4) && newData.val() === root.child('rooms').child($room).child('bots').child($bot).val()"
+              },
+              "seed": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4294967295"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         },
         "answers": {
@@ -91,6 +105,12 @@
             }
           },
           ".write": "auth != null && data.parent().child('host').val() === auth.uid && data.parent().child('match').exists() && now >= (data.parent().child('match').child('startedAt').val() + (data.parent().child('match').child('duration').val() * 1000 + 4000) * (data.parent().child('match').child('questions').child('29').exists() ? 30 : data.parent().child('match').child('questions').child('19').exists() ? 20 : data.parent().child('match').child('questions').child('9').exists() ? 10 : 5)) && !newData.exists()"
+        },
+        "bots": {
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid && !data.parent().child('match').exists()",
+          "$bot": {
+            ".validate": "$bot.matches(/^bot[0-4]$/) && newData.isNumber() && (newData.val() === 0 || newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 4)"
+          }
         }
       }
     },
