@@ -1,5 +1,5 @@
 import {words} from "./words.js";
-import {biologyWords} from "./biology-words.js";
+import {biologyWords} from "./biology-words.js?v=047";
 import {medicalWords} from "./medical-words.js?v=046";
 import {slangWords} from "./slang-words.js";
 import {hpWords} from "./hp-words.js?v=043";
