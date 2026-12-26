@@ -2,14 +2,32 @@ import {words} from "./words.js";
 import {slangWords} from "./slang-words.js";
 import {hpBanks} from "./hp-words.js";
 import {auth,db} from "./firebase.js";
-import {signInAnonymously,setPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {ref,set,update,onValue,serverTimestamp,onDisconnect} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import {signInAnonymously,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {ref,set,update,onValue,get,serverTimestamp,onDisconnect} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const $=id=>document.getElementById(id);
+let profile=null,profileBusy=false;
 let current=null, offset=0, pending=new Map(), startBusy=false;
 let uid, room=null, unsubscribe=null, disconnect=null, busy=false, directory={}, directoryReady=false, membership=null;
 const status=message=>{$("status").textContent=message};
-function controls(){ $("create").disabled=!uid||busy; $("leave").disabled=busy; for(const b of $("roomList").querySelectorAll("button"))b.disabled=!uid||busy; }
-function name(){const n=$("name").value.trim();if(!n||n.length>24){$("name").focus();throw new Error("Ange ett namn (1–24 tecken).");}return n;}
+function controls(){ $("create").disabled=!uid||busy||!profile; $("leave").disabled=busy; for(const b of $("roomList").querySelectorAll("button"))b.disabled=!uid||busy||!profile; $("saveProfile").disabled=!uid||profileBusy; }
+function name(){if(!profile)throw new Error("Spara ett spelarnamn först.");return profile.name;}
+function renderProfile(){
+ $("profileName").textContent=profile?.name||"Ny spelare";
+ $("profileEdit").hidden=!!profile;
+ $("changeName").hidden=!profile;
+ $("profileHint").textContent=profile?"Din anonyma profil är sparad i den här webbläsaren.":"Välj ett namn för att skapa din spelarprofil.";
+ controls();
+}
+$("changeName").onclick=()=>{$("name").value=profile?.name||"";$("profileEdit").hidden=false;$("name").focus();};
+$("saveProfile").onclick=async()=>{
+ if(!uid||profileBusy)return;
+ const n=$("name").value.trim();
+ if(!n||n.length>24){status("Ange ett namn (1–24 tecken).");return;}
+ profileBusy=true;controls();
+ try{await set(ref(db,"profiles/"+uid+"/name"),n);profile={name:n};renderProfile();status("Spelarnamnet sparat.");}
+ catch(e){status("Kunde inte spara profilen: "+e.message);}
+ finally{profileBusy=false;controls();}
+};
 function code(){const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>alphabet[n%32]).join("");}
 function renderDirectory(){
  const list=$("roomList");list.replaceChildren();
@@ -19,13 +37,13 @@ function renderDirectory(){
  const card=document.createElement("article");card.className="room-card";
  const title=document.createElement("strong");title.textContent=p.name+" – spelrum";
  const info=document.createElement("p");const count=Object.keys(p.members||{}).length;info.textContent=count+" spelare · "+(p.started?"Pågående match":"Öppet");
- const button=document.createElement("button");button.textContent=p.started?"Anslut till pågående duell":"Anslut";button.onclick=()=>enter(false,c);button.dataset.started=String(!!p.started);button.disabled=!uid||busy;
+ const button=document.createElement("button");button.textContent=p.started?"Anslut till pågående duell":"Anslut";button.onclick=()=>enter(false,c);button.dataset.started=String(!!p.started);button.disabled=!uid||busy||!profile;
  card.append(title,info,button);list.append(card);
  }
 }
 function resetLobby(message){unsubscribe?.();unsubscribe=null;room=null;current=null;pending.clear();$("match").hidden=true;$("matchSetup").hidden=true;disconnect=null;membership=null;$("lobby").hidden=true;$("entry").hidden=false;status(message);controls();}
 async function enter(create,selectedCode){
- if(busy||room)return;busy=true;controls();
+ if(busy||room||!profile)return;busy=true;controls();
  let cleanup, changes, created=false, joined=false;
  try{
  const n=name(), c=create?code():selectedCode;
@@ -56,7 +74,7 @@ async function enter(create,selectedCode){
 $("create").onclick=()=>enter(true);
 $("leave").onclick=async()=>{if(!room||busy)return;busy=true;controls();try{const cleanup=disconnect;await update(ref(db),membership);if(cleanup)await cleanup.cancel();resetLobby("Du har lämnat rummet.");}catch(e){status(e.message);}finally{busy=false;controls();}};
 onValue(ref(db,".info/serverTimeOffset"),s=>{offset=s.val()||0;});
-try{await setPersistence(auth,browserSessionPersistence);uid=(await signInAnonymously(auth)).user.uid;status("Redo att spela.");controls();onValue(ref(db,"publicRooms"),snap=>{directory=snap.val()||{};directoryReady=true;renderDirectory();},()=>{directory={};directoryReady=false;renderDirectory();status("Rumslistan kräver de nya Firebase-reglerna.");});}catch(e){status("Anslutningen misslyckades: "+e.message);}
+try{await setPersistence(auth,browserLocalPersistence);await auth.authStateReady();uid=(auth.currentUser|| (await signInAnonymously(auth)).user).uid;profile=(await get(ref(db,"profiles/"+uid))).val();renderProfile();status(profile?"Redo att spela.":"Välj ditt spelarnamn.");onValue(ref(db,"publicRooms"),snap=>{directory=snap.val()||{};directoryReady=true;renderDirectory();},()=>{directory={};directoryReady=false;renderDirectory();status("Rumslistan kräver de nya Firebase-reglerna.");});}catch(e){status("Anslutningen misslyckades: "+e.message);}
 
 const banks={chatgpt:words,slang:slangWords,...hpBanks,hp:Object.values(hpBanks).flat()};
 function selectedBank(){return banks[$("category").value]||words;}
