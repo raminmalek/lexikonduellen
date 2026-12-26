@@ -45,20 +45,23 @@ function renderDirectory(){
 function resetLobby(message){unsubscribe?.();unsubscribe=null;room=null;current=null;pending.clear();$("match").hidden=true;$("matchSetup").hidden=true;disconnect=null;membership=null;$("lobby").hidden=true;$("entry").hidden=false;status(message);controls();}
 async function enter(create,selectedCode){
  if(busy||room||!profile)return;busy=true;controls();
- let cleanup, changes, created=false, joined=false;
+ let cleanup, changes, created=false, joined=false, stage='kontrollerar spelarnamnet';
  try{
  const n=name(), c=create?code():selectedCode;
  if(!create&&(!directory[c]?.members?.[directory[c]?.host]))throw new Error("Rummet är inte längre öppet.");
  if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c))throw new Error("Rummet är inte tillgängligt.");
  const roomPath="rooms/"+c, playerPath=roomPath+"/players/"+uid, publicPath="publicRooms/"+c;
+ stage=create?"skapar spelrummet":"ansluter spelaren";
  if(create){await set(ref(db,roomPath),{host:uid,createdAt:serverTimestamp(),players:{[uid]:{name:n,joinedAt:serverTimestamp()}}});created=true;changes={[roomPath]:null};}
  else{await set(ref(db,playerPath),{name:n,joinedAt:serverTimestamp()});joined=true;changes={[playerPath]:null};}
  const isPublic=true;
  if(isPublic)changes[create?publicPath:publicPath+"/members/"+uid]=null;
+ stage="uppdaterar den offentliga rumslistan";
  if(isPublic){
  if(create)await set(ref(db,publicPath),{host:uid,name:n,members:{[uid]:true}});
  else await set(ref(db,publicPath+"/members/"+uid),true);
  }
+ stage="registrerar frånkopplingshantering";
  cleanup=onDisconnect(ref(db));await cleanup.update(changes);
  room=c;membership=changes;disconnect=cleanup;$("room").textContent=(create?n:directory[c]?.name||"Öppet")+" – spelrum";$("entry").hidden=true;$("lobby").hidden=false;
  unsubscribe=onValue(ref(db,roomPath),snap=>{
@@ -69,7 +72,7 @@ async function enter(create,selectedCode){
  for(const [id,p] of Object.entries(data.players)){const li=document.createElement("li");li.textContent=p.name+(id===uid?" (du)":"")+(id===data.host?" · värd":"")+(data.match&&firstQuestion(p,data.match)>0?" · Sen anslutning":"");$("players").append(li);}
  },()=>resetLobby("Spelrummet har stängts eller anslutningen förlorats."));
  status("Ansluten till spelrummet.");
- }catch(e){if(cleanup)await cleanup.cancel().catch(()=>{});if((created||joined)&&changes)await update(ref(db),changes).catch(()=>{});status(/permission.denied/i.test(e.code||"")?"Åtkomst nekad. Rummet kan vara stängt eller Firebase-reglerna behöver uppdateras.":e.message);}
+ }catch(e){if(cleanup)await cleanup.cancel().catch(()=>{});if((created||joined)&&changes)await update(ref(db),changes).catch(()=>{});status("Fel när spelet "+stage+": "+(e.code||"")+" "+e.message); console.error("Room operation failed",stage,e);}
  finally{busy=false;controls();}
 }
 $("create").onclick=()=>enter(true);
@@ -99,7 +102,7 @@ $("start").onclick=async()=>{
  if(amount>bank.length)throw new Error("För många frågor för den valda ordbanken.");
  const questions=shuffle(bank).slice(0,amount).map(w=>{const options=shuffle([w.correct,...w.wrong]);return {word:w.word,options,correct:options.indexOf(w.correct)};});
  await update(ref(db),{["rooms/"+room+"/match"]:{startedAt:Math.round(now()+3000),duration,questions,id:code(),roster:Object.fromEntries(Object.keys(current.players).map(id=>[id,true]))},["publicRooms/"+room+"/started"]:true});
- }catch(e){status("Kunde inte starta matchen: "+e.message);}finally{startBusy=false;$("start").disabled=false;}
+ }catch(e){status("Kunde inte starta matchen: "+(e.code||"")+" "+e.message+" Kontrollera att reglerna för ranking är publicerade.");console.error("Match start failed",e);}finally{startBusy=false;$("start").disabled=false;}
 };
 let lastKey="",lastScoreKey="";
 function weekOf(ms){
