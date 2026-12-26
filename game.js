@@ -1,6 +1,6 @@
 import {words} from "./words.js";
 import {slangWords} from "./slang-words.js";
-import {hpBanks} from "./hp-words.js";
+import {hpWords} from "./hp-words.js?v=043";
 import {auth,db} from "./firebase.js";
 import {signInAnonymously,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {ref,set,update,onValue,get,serverTimestamp,onDisconnect} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
@@ -80,7 +80,7 @@ $("leave").onclick=async()=>{if(!room||busy)return;busy=true;controls();try{cons
 onValue(ref(db,".info/serverTimeOffset"),s=>{offset=s.val()||0;});
 
 
-const banks={chatgpt:words,slang:slangWords,...hpBanks,hp:Object.values(hpBanks).flat()};
+const banks={chatgpt:words,slang:slangWords,hp:hpWords};
 function selectedBank(){return banks[$("category").value]||words;}
 function syncAmount(){
  const amount=$("amount"),max=selectedBank().length;
