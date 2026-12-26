@@ -6,6 +6,7 @@ import {signInAnonymously,setPersistence,browserLocalPersistence} from "https://
 import {ref,set,update,onValue,get,serverTimestamp,onDisconnect} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const $=id=>document.getElementById(id);
 let profile=null,profileBusy=false;
+let records={},names={},rankReady=false,rankError=false,rankWeek='',rankKey='',savingResult=false,resultAttempt=0;
 let current=null, offset=0, pending=new Map(), startBusy=false;
 let uid, room=null, unsubscribe=null, disconnect=null, busy=false, directory={}, directoryReady=false, membership=null;
 const status=message=>{$("status").textContent=message};
@@ -74,7 +75,7 @@ async function enter(create,selectedCode){
 $("create").onclick=()=>enter(true);
 $("leave").onclick=async()=>{if(!room||busy)return;busy=true;controls();try{const cleanup=disconnect;await update(ref(db),membership);if(cleanup)await cleanup.cancel();resetLobby("Du har lämnat rummet.");}catch(e){status(e.message);}finally{busy=false;controls();}};
 onValue(ref(db,".info/serverTimeOffset"),s=>{offset=s.val()||0;});
-try{await setPersistence(auth,browserLocalPersistence);await auth.authStateReady();uid=(auth.currentUser|| (await signInAnonymously(auth)).user).uid;profile=(await get(ref(db,"profiles/"+uid))).val();renderProfile();status(profile?"Redo att spela.":"Välj ditt spelarnamn.");onValue(ref(db,"publicRooms"),snap=>{directory=snap.val()||{};directoryReady=true;renderDirectory();},()=>{directory={};directoryReady=false;renderDirectory();status("Rumslistan kräver de nya Firebase-reglerna.");});}catch(e){status("Anslutningen misslyckades: "+e.message);}
+
 
 const banks={chatgpt:words,slang:slangWords,...hpBanks,hp:Object.values(hpBanks).flat()};
 function selectedBank(){return banks[$("category").value]||words;}
@@ -97,10 +98,55 @@ $("start").onclick=async()=>{
  const bank=selectedBank();
  if(amount>bank.length)throw new Error("För många frågor för den valda ordbanken.");
  const questions=shuffle(bank).slice(0,amount).map(w=>{const options=shuffle([w.correct,...w.wrong]);return {word:w.word,options,correct:options.indexOf(w.correct)};});
- await update(ref(db),{["rooms/"+room+"/match"]:{startedAt:Math.round(now()+3000),duration,questions},["publicRooms/"+room+"/started"]:true});
+ await update(ref(db),{["rooms/"+room+"/match"]:{startedAt:Math.round(now()+3000),duration,questions,id:code(),roster:Object.fromEntries(Object.keys(current.players).map(id=>[id,true]))},["publicRooms/"+room+"/started"]:true});
  }catch(e){status("Kunde inte starta matchen: "+e.message);}finally{startBusy=false;$("start").disabled=false;}
 };
 let lastKey="",lastScoreKey="";
+function weekOf(ms){
+ const parts=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Stockholm",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(ms));
+ const val=t=>Number(parts.find(p=>p.type===t).value);
+ const d=new Date(Date.UTC(val("year"),val("month")-1,val("day")));
+ d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+ return d.toISOString().slice(0,10);
+}
+function renderRanking(){
+ const select=$("rankWeek"),currentWeek=weekOf(now());
+ const weeks=new Set([currentWeek]),matches=[];
+ for(const bucket of Object.values(records))for(const rec of Object.values(bucket||{})){
+  if(!rec?.endedAt||!rec.scores||Object.keys(rec.scores).length<2)continue;
+  const w=weekOf(rec.endedAt);weeks.add(w);matches.push([w,rec]);
+ }
+ const options=[...weeks].sort().reverse();
+ const key=options.join(",");if(select.dataset.key!==key){const prev=select.value;select.replaceChildren(...options.map(w=>{const o=document.createElement("option");o.value=w;o.textContent=w===currentWeek?"Denna vecka · "+w:w;o.selected=w===(rankWeek||currentWeek);return o;}));select.dataset.key=key;if(prev&&rankWeek&&options.includes(prev))select.value=prev;}
+ const chosen=rankWeek||currentWeek,stats={};
+ for(const [w,rec] of matches){if(w!==chosen)continue;const scores=Object.entries(rec.scores);const best=Math.max(...scores.map(([,s])=>s));if(best<0)continue;const tied=scores.filter(([,s])=>s===best).length>1;
+ for(const [id,s] of scores){const a=stats[id]??={id,w:0,l:0,d:0};if(s===best){if(tied)a.d++;else a.w++;}else a.l++;}}
+ const ratio=a=>a.w+a.l?a.w/(a.w+a.l):-1;
+ const sorted=Object.values(stats).sort((a,b)=>ratio(b)-ratio(a)||b.w-a.w||a.id.localeCompare(b.id));
+ const out=JSON.stringify([chosen,sorted,names,rankReady,rankError]);if(out===rankKey)return;rankKey=out;
+ $("rankMessage").textContent=rankError?"Rankingen kräver de nya Firebase-reglerna.":!rankReady?"Hämtar ranking…":!sorted.length?"Inga rankinggrundande matcher denna vecka.":"Vinster – förluster – oavgjorda. Oavgjorda påverkar inte vinstprocenten.";
+ $("rankRows").replaceChildren(...sorted.map((a,i)=>{const tr=document.createElement("tr");for(const v of [String(i+1), (names[a.id]?.name||"Okänd spelare")+(a.id===uid?" (du)":""),a.w+"–"+a.l+"–"+a.d,ratio(a)<0?"–":Math.round(ratio(a)*100)+" %"]){const td=document.createElement("td");td.textContent=v;tr.append(td);}return tr;}));
+}
+$("rankWeek").onchange=()=>{rankWeek=$("rankWeek").value===weekOf(now())?"":$("rankWeek").value;renderRanking();};
+function rankScores(m,data){
+ const scores={},span=m.duration*1000+GAP;
+ for(const id of Object.keys(m.roster||{})){
+  if(!data.players?.[id]||firstQuestion(data.players[id],m)>0){scores[id]=-1;continue;}
+  let score=0;Object.values(m.questions).forEach((q,i)=>{const a=data.answers?.[i]?.[id];if(!a)return;const ms=a.at-m.startedAt-i*span;if(a.choice===q.correct&&ms>=0&&ms<m.duration*1000)score+=500+Math.round(500*(1-ms/(m.duration*1000)));});scores[id]=score;
+ }return scores;
+}
+async function saveResult(){
+ const m=current?.match,c=room;if(!c||!m?.id||!m.roster?.[uid])return false;
+ const endedAt=m.startedAt+Object.values(m.questions).length*(m.duration*1000+GAP);
+ if(now()<endedAt)return false;
+ const path=ref(db,"rankedMatches/"+c+"/"+m.id);
+ try{if((await get(path)).exists())return true;await set(path,{endedAt,scores:rankScores(m,current)});return true;}
+ catch(e){try{if((await get(path)).exists())return true;}catch{}status("Rankingen kunde inte sparas: "+e.message);return false;}
+}
+function maybeSave(m){
+ if(!m.id||!m.roster?.[uid]||records[room]?.[m.id]||savingResult||Date.now()<resultAttempt)return;
+ savingResult=true;resultAttempt=Date.now()+3000;saveResult().finally(()=>{savingResult=false;});
+}
 function renderMatch(){
  const m=current?.match;
  $("matchSetup").hidden=!current||current.host!==uid||!!m;
@@ -112,6 +158,8 @@ function renderMatch(){
  const index=Math.max(0,Math.floor(elapsed/span)), done=index>=questions.length;
  $("restart").hidden=!done||current.host!==uid;
  $("restartHint").hidden=!done||current.host===uid;
+ if(done)maybeSave(m);
+ $("rankSaveHint").textContent=done?(m.id?(records[room]?.[m.id]?"Matchresultat registrerat.":Object.keys(m.roster||{}).length<2?"Solomatch – ingen ranking.":"Sparar rankingresultat…"):"Match utan ranking."):"";
  const phase=elapsed<0?"waiting":done?"done":elapsed-index*span>=m.duration*1000?"reveal":"answer";
  const first=firstQuestion(current.players?.[uid],m), waitingForQuestion=!done&&index<first;
  const q=questions[index], my=current.answers?.[index]?.[uid], selected=pending.get(index)?.choice ?? my?.choice;
@@ -175,9 +223,13 @@ $("restart").onclick=async()=>{
  if(!activeRoom||!m||current.host!==uid||startBusy||now()<m.startedAt+Object.values(m.questions).length*(m.duration*1000+GAP))return;
  startBusy=true;$("restart").disabled=true;
  try{
+ if(m.id&&!await saveResult())throw new Error("Matchresultatet måste sparas först.");
  await update(ref(db),{["rooms/"+activeRoom+"/match"]:null,["rooms/"+activeRoom+"/answers"]:null,["publicRooms/"+activeRoom+"/started"]:null});
  if(room===activeRoom)status("Redo för en ny duell! Värden väljer inställningar.");
  }catch(e){if(room===activeRoom)status("Kunde inte starta om: "+e.message);}
  finally{startBusy=false;$("restart").disabled=false;}
 };
 setInterval(renderMatch,200);
+setInterval(renderRanking,30000);
+
+try{await setPersistence(auth,browserLocalPersistence);await auth.authStateReady();uid=(auth.currentUser|| (await signInAnonymously(auth)).user).uid;profile=(await get(ref(db,"profiles/"+uid))).val();renderProfile();status(profile?"Redo att spela.":"Välj ditt spelarnamn.");onValue(ref(db,"rankedMatches"),s=>{records=s.val()||{};rankReady=true;rankError=false;renderRanking();},()=>{rankError=true;renderRanking();});onValue(ref(db,"profiles"),s=>{names=s.val()||{};renderRanking();});onValue(ref(db,"publicRooms"),snap=>{directory=snap.val()||{};directoryReady=true;renderDirectory();},()=>{directory={};directoryReady=false;renderDirectory();status("Rumslistan kräver de nya Firebase-reglerna.");});}catch(e){status("Anslutningen misslyckades: "+e.message);}
