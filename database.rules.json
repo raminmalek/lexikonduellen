@@ -110,6 +110,18 @@
           ".validate": "newData.val() === true"
         }
       }
+    },
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "name": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
