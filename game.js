@@ -1,5 +1,6 @@
 import {words} from "./words.js";
 import {biologyWords} from "./biology-words.js";
+import {medicalWords} from "./medical-words.js?v=046";
 import {slangWords} from "./slang-words.js";
 import {hpWords} from "./hp-words.js?v=043";
 import {auth,db} from "./firebase.js";
@@ -81,7 +82,7 @@ $("leave").onclick=async()=>{if(!room||busy)return;busy=true;controls();try{cons
 onValue(ref(db,".info/serverTimeOffset"),s=>{offset=s.val()||0;});
 
 
-const banks={chatgpt:words,slang:slangWords,hp:hpWords,biology:biologyWords};
+const banks={chatgpt:words,slang:slangWords,hp:hpWords,biology:biologyWords,medicine:medicalWords};
 function selectedBank(){return banks[$("category").value]||words;}
 function syncAmount(){
  const amount=$("amount"),max=selectedBank().length;
